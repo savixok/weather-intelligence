@@ -20,7 +20,7 @@ A Python-based weather data application that uses the Open-Meteo API to retrieve
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/savixok/weather-intelligence
 ```
 
 Install dependencies:

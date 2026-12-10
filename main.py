@@ -1,0 +1,93 @@
+# Weather Intelligence
+
+import requests
+
+
+def buscar_cidade():
+    user = input("Digite a cidade que deseja buscar: ")
+
+    url = "https://geocoding-api.open-meteo.com/v1/search"
+
+    params = {
+        "name": user,
+        "count": 5,
+        "language": "pt",
+        "format": "json"
+    }
+
+    resposta = requests.get(url, params=params)
+    data = resposta.json()
+
+    try:
+        cidade = data["results"][0]
+
+        nome = cidade["name"]
+        pais = cidade["country"]
+        estado = cidade["admin1"]
+        latitude = cidade["latitude"]
+        longitude = cidade["longitude"]
+
+    except (KeyError, IndexError):
+        print("Cidade não encontrada.")
+        return
+
+    print("CIDADE:", nome)
+    print("ESTADO:", estado)
+    print("PAÍS:", pais)
+    print("LATITUDE:", latitude)
+    print("LONGITUDE:", longitude)
+
+    return latitude, longitude
+
+
+def consultar_clima(latitude, longitude):
+    url = "https://api.open-meteo.com/v1/forecast"
+
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "current": [
+            "temperature_2m",
+            "relative_humidity_2m",
+            "apparent_temperature",
+            "wind_speed_10m"
+        ],
+        "timezone": "America/Recife"
+    }
+
+    resposta = requests.get(url, params=params)
+    data = resposta.json()
+
+    clima = data["current"]
+
+    temperatura = clima["temperature_2m"]
+    umidade = clima["relative_humidity_2m"]
+    sensacao_termica = clima["apparent_temperature"]
+    velocidade_vento = clima["wind_speed_10m"]
+
+    print("Temperatura:", temperatura, "°C")
+    print("Umidade:", umidade, "%")
+    print("Sensação térmica:", sensacao_termica, "°C")
+    print("Velocidade do vento:", velocidade_vento, "km/h")
+
+    return {
+        "temperatura": temperatura,
+        "umidade": umidade,
+        "sensacao_termica": sensacao_termica,
+        "velocidade_vento": velocidade_vento
+    }
+
+
+def main():
+    coordenadas = buscar_cidade()
+
+    if coordenadas is None:
+        return
+
+    latitude, longitude = coordenadas
+
+    clima = consultar_clima(latitude, longitude)
+
+
+if __name__ == "__main__":
+    main()

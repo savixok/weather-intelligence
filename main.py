@@ -1,5 +1,5 @@
 
-print("Wealther Intelligence System!"
+print("Wealther Intelligence System!")
 
 import requests
 

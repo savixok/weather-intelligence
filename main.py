@@ -1,3 +1,4 @@
+
 # Weather Intelligence
 
 import requests
@@ -19,37 +20,47 @@ def buscar_cidade():
         resposta = requests.get(url, timeout=5, params=params)
         resposta.raise_for_status()
         data = resposta.json()
-        resultados = data["results"]
+        resultados = data.get("results", [])
 
-        for i, cidade in enumerate(resultados, start=1):
-            print(i, "-", cidade["name"], cidade["country"])
-        escolha = int(input("Escolha uma cidade: "))
-        cidade = resultados[escolha - 1]
-
-        if escolha < 1 or escolha > len(resultados):
-            print("Escolha inválida!")
-            return
-
-        nome = cidade["name"]
-        pais = cidade["country"]
-        estado = cidade["admin1"]
-        latitude = cidade["latitude"]
-        longitude = cidade["longitude"]
-
-    except (KeyError, IndexError):
-        print("Cidade não encontrada.")
-        return
-    
     except requests.exceptions.RequestException as erro:
         print(f"Erro na requisição: {erro}")
         return
-     
-    else:
-        print("CIDADE:", nome)
-        print("ESTADO:", estado)
-        print("PAÍS:", pais)
-        print("LATITUDE:", latitude)
-        print("LONGITUDE:", longitude)
+
+    if not resultados:
+        print("Nenhuma cidade encontrada.")
+        return
+
+    print("\nCIDADES ENCONTRADAS:")
+
+    for i, cidade in enumerate(resultados, start=1):
+        estado = cidade.get("admin1", "Não informado")
+        print(f"{i} - {cidade['name']} | {estado} | {cidade['country']}")
+
+    while True:
+        try:
+            escolha = int(input("\nEscolha uma cidade: "))
+
+            if escolha < 1 or escolha > len(resultados):
+                print("Escolha inválida! Tente novamente.")
+                continue
+
+            cidade = resultados[escolha - 1]
+            break
+
+        except ValueError:
+            print("Digite apenas números!")
+
+    nome = cidade["name"]
+    pais = cidade["country"]
+    estado = cidade.get("admin1", "Não informado")
+    latitude = cidade["latitude"]
+    longitude = cidade["longitude"]
+
+    print("\nCIDADE:", nome)
+    print("ESTADO:", estado)
+    print("PAÍS:", pais)
+    print("LATITUDE:", latitude)
+    print("LONGITUDE:", longitude)
 
     return latitude, longitude
 
@@ -68,6 +79,7 @@ def consultar_clima(latitude, longitude):
         ],
         "timezone": "auto"
     }
+
     try:
         resposta = requests.get(url, timeout=5, params=params)
         resposta.raise_for_status()
@@ -79,22 +91,28 @@ def consultar_clima(latitude, longitude):
         umidade = clima["relative_humidity_2m"]
         sensacao_termica = clima["apparent_temperature"]
         velocidade_vento = clima["wind_speed_10m"]
-    except (KeyError, IndexError):
+
+    except (KeyError, TypeError):
         print("Dados de clima indisponíveis.")
+        return
+
     except requests.exceptions.RequestException as erro:
         print(f"Erro: {erro}")
+        return
+
     else:
+        print("\n===== CONDIÇÕES METEOROLÓGICAS =====")
         print("Temperatura:", temperatura, "°C")
         print("Umidade:", umidade, "%")
         print("Sensação térmica:", sensacao_termica, "°C")
         print("Velocidade do vento:", velocidade_vento, "km/h")
 
         return {
-         "temperatura": temperatura,
-         "umidade": umidade,
-         "sensacao_termica": sensacao_termica,
-         "velocidade_vento": velocidade_vento
-    }
+            "temperatura": temperatura,
+            "umidade": umidade,
+            "sensacao_termica": sensacao_termica,
+            "velocidade_vento": velocidade_vento
+        }
 
 
 def main():
@@ -110,3 +128,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -61,6 +61,7 @@ def consultar_clima(latitude, longitude):
     }
     try:
         resposta = requests.get(url, timeout=5, params=params)
+        resposta.raise_for_status()
         data = resposta.json()
 
         clima = data["current"]

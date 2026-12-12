@@ -1,5 +1,5 @@
 
-# Weather Intelligence
+print("Wealther Intelligence System!"
 
 import requests
 

@@ -19,7 +19,16 @@ def buscar_cidade():
         resposta = requests.get(url, timeout=5, params=params)
         resposta.raise_for_status()
         data = resposta.json()
-        cidade = data["results"][0]
+        resultados = data["results"]
+
+        for i, cidade in enumerate(resultados, start=1):
+            print(i, "-", cidade["name"], cidade["country"])
+        escolha = int(input("Escolha uma cidade: "))
+        cidade = resultados[escolha - 1]
+
+        if escolha < 1 or escolha > len(resultados):
+            print("Escolha inválida!")
+            return
 
         nome = cidade["name"]
         pais = cidade["country"]
@@ -57,7 +66,7 @@ def consultar_clima(latitude, longitude):
             "apparent_temperature",
             "wind_speed_10m"
         ],
-        "timezone": "America/Recife"
+        "timezone": "auto"
     }
     try:
         resposta = requests.get(url, timeout=5, params=params)

@@ -17,6 +17,7 @@ def buscar_cidade():
 
     try:
         resposta = requests.get(url, timeout=5, params=params)
+        resposta.raise_for_status()
         data = resposta.json()
         cidade = data["results"][0]
 
